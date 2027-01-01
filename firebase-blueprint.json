@@ -1,0 +1,104 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user profile metadata owned by a single authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "User display name." },
+        "email": { "type": "string", "description": "Private email address (owner-only)." },
+        "penName": { "type": "string", "description": "Optional author pen name." },
+        "bio": { "type": "string", "description": "Short author bio." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "email", "penName", "bio", "createdAt", "updatedAt"]
+    },
+    "Story": {
+      "title": "Story",
+      "description": "A user-authored story with metadata, genre, style, and linked character IDs.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the story owner." },
+        "title": { "type": "string", "description": "Title of the story (1-160 chars)." },
+        "genre": {
+          "type": "string",
+          "enum": ["ROMANCE", "HORROR", "FANTASY", "ADVENTURE", "MYSTERY", "COMEDY", "SAD", "FRIENDSHIP", "SCHOOL_LIFE", "ISLAMIC", "KIDS"],
+          "description": "Story genre category."
+        },
+        "synopsis": { "type": "string", "description": "Short summary or hook." },
+        "status": { "type": "string", "enum": ["DRAFT", "COMPLETED"], "description": "Publication status." },
+        "favorite": { "type": "boolean", "description": "Whether the story is favorited by the owner." },
+        "language": { "type": "string", "description": "Language of the story." },
+        "writingStyle": { "type": "string", "description": "Tone and style descriptor." },
+        "endingType": { "type": "string", "enum": ["HAPPY", "SAD", "UNEXPECTED"], "description": "Desired ending type." },
+        "storyLength": { "type": "string", "enum": ["SHORT", "MEDIUM", "LONG"], "description": "Target length tier." },
+        "characterIds": { "type": "array", "description": "Up to 20 linked character document IDs." },
+        "chapterCount": { "type": "integer", "description": "Cached number of chapters." },
+        "wordCount": { "type": "integer", "description": "Cached total word count across chapters." },
+        "lastReadAt": { "type": "string", "format": "date-time", "description": "Optional last read timestamp via FieldValue.serverTimestamp()." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "title", "genre", "synopsis", "status", "favorite", "language", "writingStyle", "endingType", "storyLength", "characterIds", "chapterCount", "wordCount", "createdAt", "updatedAt"]
+    },
+    "Chapter": {
+      "title": "Chapter",
+      "description": "An individual chapter belonging to a story.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Denormalized Firebase Auth UID of the owner." },
+        "storyId": { "type": "string", "description": "Parent story document ID." },
+        "chapterNumber": { "type": "integer", "description": "1-based chapter sequence number." },
+        "title": { "type": "string", "description": "Chapter title (1-160 chars)." },
+        "content": { "type": "string", "description": "Full chapter prose (up to 100000 chars)." },
+        "summary": { "type": "string", "description": "Brief continuity summary (up to 1000 chars)." },
+        "wordCount": { "type": "integer", "description": "Word count for this chapter." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "storyId", "chapterNumber", "title", "content", "summary", "wordCount", "createdAt", "updatedAt"]
+    },
+    "StoryCharacter": {
+      "title": "StoryCharacter",
+      "description": "A reusable custom character created by the user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "name": { "type": "string", "description": "Character name (1-100 chars)." },
+        "age": { "type": "string", "description": "Character age label." },
+        "role": { "type": "string", "description": "Story role (e.g. Protagonist, Rival, Mentor)." },
+        "appearance": { "type": "string", "description": "Physical appearance details." },
+        "personality": { "type": "string", "description": "Traits, temperament, flaws." },
+        "hairColor": { "type": "string", "description": "Hair color." },
+        "eyeColor": { "type": "string", "description": "Eye color." },
+        "clothing": { "type": "string", "description": "Signature attire." },
+        "background": { "type": "string", "description": "Origin story or AI-generated backstory." },
+        "relationships": { "type": "string", "description": "Connections to other characters." },
+        "accentHex": { "type": "string", "description": "Theme swatch hex color for avatar card." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "name", "age", "role", "appearance", "personality", "hairColor", "eyeColor", "clothing", "background", "relationships", "accentHex", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profile/{docId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private owner-only profile document."
+    },
+    "/users/{userId}/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/Story" },
+      "description": "Stories owned by userId."
+    },
+    "/users/{userId}/stories/{storyId}/chapters/{chapterId}": {
+      "schema": { "$ref": "#/entities/Chapter" },
+      "description": "Chapters inside a story owned by userId."
+    },
+    "/users/{userId}/characters/{characterId}": {
+      "schema": { "$ref": "#/entities/StoryCharacter" },
+      "description": "Custom characters owned by userId."
+    }
+  }
+}
